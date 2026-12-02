@@ -16,7 +16,7 @@ function ProductDetails() {
   const params = useParams();
   const [product, setProduct] = useState({});
   const [totalItems, setTotalItems] = useState([]);
-  const { setProductCart } = useOutletContext()
+  const { setProductCart, addProductToCart } = useOutletContext()
 
   const reviews = [
     {
@@ -71,6 +71,7 @@ function ProductDetails() {
   }
 
   function incrementItem(item) {
+    addProductToCart(item)
     setTotalItems((prev) => [...prev, item]);
   }
 
