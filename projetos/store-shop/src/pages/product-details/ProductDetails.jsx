@@ -15,8 +15,21 @@ import { useOutletContext } from "react-router";
 function ProductDetails() {
   const params = useParams();
   const [product, setProduct] = useState({});
-  const [totalItems, setTotalItems] = useState([]);
-  const { setProductCart, addProductToCart } = useOutletContext()
+  const [totalItems, setTotalItems] = useState(() => {
+    let total = 0
+    const products = localStorage.getItem('products-cart') ? JSON.parse(localStorage.getItem('products-cart')) : []
+
+    if (products.length > 0) {
+      products.forEach((items) => {
+        if (items.product.id === parseInt(params.id)) {
+          total = items.total
+        }
+      })
+    }
+    
+    return total
+  });
+  const { addProductToCart } = useOutletContext()
 
   const reviews = [
     {
@@ -70,20 +83,22 @@ function ProductDetails() {
     setProduct(response);
   }
 
-  function incrementItem(item) {
-    addProductToCart(item)
-    setTotalItems((prev) => [...prev, item]);
+  function incrementItem() {
+    setTotalItems(totalItems + 1);
   }
 
   function decrementItem() {
-    setTotalItems((prev) => {
-      prev.pop()
-      return [...prev]
-    });
+    if (totalItems > 0) {
+      setTotalItems(totalItems - 1);
+    }
   }
   
-  function addCart() {
-    setProductCart(totalItems)
+  function addCart(item) {
+    const product = {
+      product: item,
+      total: totalItems
+    }
+    addProductToCart(product)
   }
 
   useEffect(() => {
@@ -173,15 +188,15 @@ function ProductDetails() {
                   <button className="cursor-pointer" onClick={decrementItem}>
                     <Minus size={18} />{" "}
                   </button>
-                  <p>{totalItems.length}</p>
-                  <button className="cursor-pointer" onClick={() => incrementItem(product)}>
+                  <p>{totalItems}</p>
+                  <button className="cursor-pointer" onClick={incrementItem}>
                     {" "}
                     <Plus size={18} />{" "}
                   </button>
                 </div>
                 <button
                   className="bg-black text-white rounded-3xl px-3 py-2 w-9/12 cursor-pointer"
-                  onClick={addCart}
+                  onClick={() => addCart(product)}
                 >
                   Adicionar ao Carrinho
                 </button>
