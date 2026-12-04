@@ -16,7 +16,25 @@ function App() {
 
   function addProductToCart(item) {
     let products = localStorage.getItem('products-cart') ? JSON.parse(localStorage.getItem('products-cart')) : []
-    products.push(item)
+    const productExist = products.find((product) => product.product.id === item.product.id)
+    console.log(productExist)
+
+
+
+    if ((products.length > 0) && productExist) {
+      products = products.map((product) => {
+        if (product.product.id === item.product.id) {
+          product.total = item.total
+        }
+        return product
+      })
+    }
+
+    if (products.length <= 0 || !productExist) {
+      console.log(productExist)
+      products.push(item)
+    }
+
     localStorage.setItem('products-cart', JSON.stringify(products))
     setProductCart(products)
   }
