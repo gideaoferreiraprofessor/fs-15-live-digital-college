@@ -15,33 +15,67 @@ function App() {
   const [productsCart, setProductCart] = useState(() => localStorage.getItem('products-cart') ? JSON.parse(localStorage.getItem('products-cart')) : [])
 
   function addProductToCart(item) {
+    let product = {
+      product: item,
+      total: 1
+    }
+
     let products = localStorage.getItem('products-cart') ? JSON.parse(localStorage.getItem('products-cart')) : []
-    const productExist = products.find((product) => product.product.id === item.product.id)
-    console.log(productExist)
+    const productExist = products.find((product) => product.product.id === item.id)
 
 
-
-    if ((products.length > 0) && productExist) {
+    if (productExist) {
       products = products.map((product) => {
-        if (product.product.id === item.product.id) {
-          product.total = item.total
+        if (product.product.id === item.id) {
+          product.total = product.total + 1
         }
         return product
       })
     }
 
     if (products.length <= 0 || !productExist) {
-      console.log(productExist)
-      products.push(item)
+      products.push(product)
     }
 
     localStorage.setItem('products-cart', JSON.stringify(products))
     setProductCart(products)
   }
 
-  // function removeProductToCart(item) {
+  function removeProductToCart(item) {
+    let products = localStorage.getItem('products-cart') ? JSON.parse(localStorage.getItem('products-cart')) : []
+    const productExist = products.find((product) => product.product.id === item.id)
+    
+    if ((products.length > 0) && productExist) {
+      console.log((products.length > 0) && productExist ? true : false)
+      products = products.filter((product) => {
+        if (product.product.id === item.id && product.total > 0) {
+          product.total = product.total - 1
+        }
 
-  // }
+        if (product.total > 0) {
+          return product
+        }
+      })
+    }
+
+    localStorage.setItem('products-cart', JSON.stringify(products))
+    setProductCart(products)
+  }
+
+  function deleteProductToCart(item) {
+    let products = localStorage.getItem('products-cart') ? JSON.parse(localStorage.getItem('products-cart')) : []
+    const productExist = products.find((product) => product.product.id === item.id)
+    
+    if ((products.length > 0) && productExist) {
+      console.log((products.length > 0) && productExist ? true : false)
+      products = products.filter((product) => {
+        return product.product.id !== item.id
+      })
+    }
+
+    localStorage.setItem('products-cart', JSON.stringify(products))
+    setProductCart(products)
+  }
 
   return <div className='w-full'>
     <AppAlertTop />
@@ -82,7 +116,7 @@ function App() {
     </div>
     <div className='flex justify-center mb-8'>
       <main className='w-300'>
-        <Outlet context={{ setProductCart, addProductToCart, productsCart }} />
+        <Outlet context={{ setProductCart, addProductToCart, removeProductToCart, productsCart, deleteProductToCart }} />
       </main>
     </div>
     <AppFooter />

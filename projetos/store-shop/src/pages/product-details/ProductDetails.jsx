@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { NavLink, useParams } from "react-router";
 import { Breadcrumb } from "@primereact/ui/breadcrumb";
 import { ChevronRight } from "@primeicons/react/chevron-right";
 import { ChevronDown } from "@primeicons/react/chevron-down";
@@ -14,22 +14,22 @@ import { useOutletContext } from "react-router";
 
 function ProductDetails() {
   const params = useParams();
+  const { addProductToCart, removeProductToCart, productsCart } = useOutletContext()
   const [product, setProduct] = useState({});
-  const [totalItems, setTotalItems] = useState(() => {
-    let total = 0
-    const products = localStorage.getItem('products-cart') ? JSON.parse(localStorage.getItem('products-cart')) : []
 
-    if (products.length > 0) {
-      products.forEach((items) => {
+  let { totalItems } = useMemo(() => {
+    let totalItems = 0
+    if (productsCart.length > 0) {
+      productsCart.forEach((items) => {
         if (items.product.id === parseInt(params.id)) {
-          total = items.total
+          totalItems = items.total
         }
       })
     }
-    
-    return total
-  });
-  const { addProductToCart } = useOutletContext()
+
+    return { totalItems }
+  }, [productsCart, params.id]);
+
 
   const reviews = [
     {
@@ -82,28 +82,12 @@ function ProductDetails() {
     const response = await request.json();
     setProduct(response);
   }
-
-  function incrementItem() {
-    setTotalItems(totalItems + 1);
-  }
-
-  function decrementItem() {
-    if (totalItems > 0) {
-      setTotalItems(totalItems - 1);
-    }
-  }
   
-  function addCart(item) {
-    const product = {
-      product: item,
-      total: totalItems
-    }
-    addProductToCart(product)
-  }
 
   useEffect(() => {
     //eslint-disable-next-line  
     fetchProductDetailsById();
+    //eslint-disable-next-line  
   }, []);
 
   return (
@@ -185,21 +169,22 @@ function ProductDetails() {
               <hr className="border-gray-200 w-full my-3" />
               <div className="flex gap-4">
                 <div className="bg-gray-100 px-4 py-2 rounded-3xl flex justify-between w-3/12 items-center">
-                  <button className="cursor-pointer" onClick={decrementItem}>
+                  <button className="cursor-pointer" onClick={() => removeProductToCart(product)}>
                     <Minus size={18} />{" "}
                   </button>
                   <p>{totalItems}</p>
-                  <button className="cursor-pointer" onClick={incrementItem}>
+                  <button className="cursor-pointer" onClick={() => addProductToCart(product)}>
                     {" "}
                     <Plus size={18} />{" "}
                   </button>
                 </div>
-                <button
-                  className="bg-black text-white rounded-3xl px-3 py-2 w-9/12 cursor-pointer"
-                  onClick={() => addCart(product)}
-                >
-                  Adicionar ao Carrinho
-                </button>
+                <NavLink to="/carrinho" className="w-9/12">
+                  <button
+                    className="bg-black text-white rounded-3xl px-3 py-2 w-9/12 cursor-pointer"
+                  >
+                    Ir para Carrinho
+                  </button>
+                </NavLink>
               </div>
             </div>
           </section>

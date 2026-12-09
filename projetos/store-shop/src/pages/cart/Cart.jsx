@@ -1,21 +1,32 @@
 import { ChevronRight, Minus, Plus, Trash, ArrowRight } from "@primeicons/react";
 import { Breadcrumb } from "@primereact/ui/breadcrumb";
-import { useState } from "react";
+import { useMemo } from "react";
 import { useOutletContext } from "react-router";
 
 function Cart() {
-  const { productsCart, addProductToCart } = useOutletContext()
+  const shipping = 20
+  const { productsCart, addProductToCart, removeProductToCart, deleteProductToCart } = useOutletContext()
 
-  const [total, setTotal] = useState(() => {
-    console.log(productsCart)
+  const { total, amount } = useMemo(() => {
+
     let sum = 0
     productsCart.forEach((item) => {
-      sum = parseFloat(sum + (item.product.price * item.total)).toFixed(2)
+      sum = sum + (item.product.price * item.total)
     })
 
-    return sum
-  })
-  
+    const amount = sum > 0 ? new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    }).format(sum - shipping) : 0
+
+    const total = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    }).format(sum)
+
+    return { amount, total }
+  }, [productsCart])
+
 
   return (
     <>
@@ -36,7 +47,7 @@ function Cart() {
       <section className="flex gap-4 items-start">
         <div className="w-7/12 border border-gray-200 rounded-2xl p-4">
           {
-            productsCart.map((item, index) => (
+            productsCart.length > 0 ? productsCart.map((item, index) => (
               <>
                 <div className="flex gap-4" key={index}>
                   <div className="bg-amber-300 w-3/12">
@@ -56,15 +67,15 @@ function Cart() {
                     </p>
                   </div>
                   <div className="w-3/12 flex flex-col justify-between items-end">
-                    <button className="cursor-pointer">
+                    <button className="cursor-pointer" onClick={() => deleteProductToCart(item.product)}>
                       <Trash size={22} className="text-red-700" />
                     </button>
                     <div className="bg-gray-100 px-4 py-2 rounded-3xl flex justify-between w-10/12 items-center">
-                      <button className="cursor-pointer">
+                      <button className="cursor-pointer" onClick={() => removeProductToCart(item.product)}>
                         <Minus size={18} />{" "}
                       </button>
                       <p>{item.total}</p>
-                      <button className="cursor-pointer" onClick={() => addProductToCart(item)}>
+                      <button className="cursor-pointer" onClick={() => addProductToCart(item.product)}>
                         {" "}
                         <Plus size={18} />{" "}
                       </button>
@@ -73,7 +84,9 @@ function Cart() {
                 </div>
                 <hr className="border-gray-200 my-6" />
               </>
-            ))
+            )) : (
+                <h3> Nenhum produto adicionado ao carrinho </h3>
+            )
           }
 
           
@@ -85,26 +98,48 @@ function Cart() {
             <p className="font-bold! text-black!">{total}</p>
           </div>
           <div className="flex justify-between mt-4">
-            <p>Disconto (-20%)</p>
-            <p className="font-bold! text-red-600!">- R$ 400</p>
-          </div>
-          <div className="flex justify-between mt-4">
             <p>Frete</p>
-            <p className="font-bold! text-black!">R$ 20</p>
+            <p className="font-bold! text-black!">R$ {amount ? shipping : 0}</p>
           </div>
           <hr className="border-gray-200 my-6" />
           <div className="flex justify-between mt-4">
             <p>Total</p>
-            <p className="font-bold! text-black!">R$ 420</p>
+            <p className="font-bold! text-black!">{ amount }</p>
           </div>
           <form className="flex gap-3 justify-between mt-6">
             <input type="text" name="cupom" className="bg-gray-100 rounded-3xl px-4 w-9/12" placeholder="Adicionar cupom"/>
-            <button type="button" className="bg-black px-4 py-2 rounded-3xl text-white w-3/12 cursor-pointer">Aplicar</button>
+            {
+              amount ? (
+                <button
+                  className={`bg-black px-4 py-2 rounded-3xl text-white w-3/12 cursor-pointer` }
+                >
+                  Aplicar
+                </button>
+              ) : (
+                <button
+                  disabled
+                  className={`bg-gray-400 px-4 py-2 rounded-3xl text-white w-3/12` }
+                >
+                  Aplicar
+                </button>
+              )
+            }
+
           </form>
-          <button type="button" className="bg-black px-4 py-3 rounded-3xl text-white w-full cursor-pointer mt-6 flex items-center gap-3 justify-center">
-            <span>Realizar pagamento</span>
-            <ArrowRight size={22} />
-          </button>
+          {
+            amount ? (
+              <button type="button" className="bg-black px-4 py-3 rounded-3xl text-white w-full cursor-pointer mt-6 flex items-center gap-3 justify-center">
+                <span>Realizar pagamento</span>
+                <ArrowRight size={22} />
+              </button>
+            ) : (
+              <button type="button" className="bg-gray-400 px-4 py-3 rounded-3xl text-white w-full mt-6 flex items-center gap-3 justify-center">
+                <span>Realizar pagamento</span>
+                <ArrowRight size={22} />
+              </button>  
+            )
+          }
+
         </div>
       </section>
     </>
