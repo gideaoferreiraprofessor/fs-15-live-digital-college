@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "prepare": "cd backend/.husky && husky"
+    "prepare": "cd .. && husky backend/.husky"
   },
   "keywords": [
     "API",
