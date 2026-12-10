@@ -1,2 +1,2 @@
 cd backend
-npm test
+node --test
