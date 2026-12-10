@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "husky"
   },
   "keywords": [
     "API",
@@ -23,6 +24,7 @@
     "sequelize": "^6.37.8"
   },
   "devDependencies": {
+    "husky": "^9.1.7",
     "nodemon": "^3.1.14"
   }
 }
