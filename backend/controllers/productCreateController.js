@@ -1,9 +1,6 @@
 import Product from "../models/product.js"
 
 async function productCreateController(request, response) {
-    console.log(request.body)
-    console.log(request.file)
-
     const data = {
         name: request.body.name,
         category: request.body.category || "Moda",
