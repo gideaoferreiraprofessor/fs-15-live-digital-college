@@ -5,7 +5,7 @@ import Product from "../models/product.js"
 import productDetailsController from "../controllers/productDetailsController.js"
 
 describe("Teste da contrler de detalhes do produto", () => {
-    it("Apenas para ver como funciona o assert", async (t) => {
+    it("A função findByPk deve ser chamada apenas uma vez", async (t) => {
         const productFake = {
             id: 1,
             name: "Tênis Nike",
@@ -24,14 +24,40 @@ describe("Teste da contrler de detalhes do produto", () => {
             }
         }
 
-        const resposeMock = {
+        const responseMock = {
             json: t.mock.fn()
         }
 
-        await productDetailsController(requestMock, resposeMock)
-        const productNameResponse = resposeMock.json.mock.calls[0].arguments[0].name
-        
+        await productDetailsController(requestMock, responseMock)
+
         assert.equal(findByPkMock.mock.callCount(), 1)
-        assert.equal(productFake.name, productNameResponse)
+    })
+
+    it("O produto retornado deve ser o mesmo mock", async (t) => {
+        const productFake = {
+            id: 129,
+            name: "Calça comprida Jeans",
+            price: 340
+        }
+
+        const findByPkMock = t.mock.method(
+            Product,
+            'findByPk',
+            async () => productFake
+        )
+
+        const requestMock = {
+            params: {
+                id: 129
+            }
+        }
+
+        const responseMock = {
+            json: t.mock.fn()
+        }
+
+        await productDetailsController(requestMock, responseMock)
+        const productResponse = responseMock.json.mock.calls[0].arguments[0]
+        assert.equal(productFake.name,productResponse.name)
     })
 })
