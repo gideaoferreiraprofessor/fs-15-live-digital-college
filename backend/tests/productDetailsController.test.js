@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import Product from "../models/product.js"
 import productDetailsController from "../controllers/productDetailsController.js"
 
-describe("Teste da contrler de detalhes do produto", () => {
+describe("Teste da controller, productDetailsController, de detalhes do produto", () => {
     it("A função findByPk deve ser chamada apenas uma vez", async (t) => {
         const productFake = {
             id: 1,
@@ -58,6 +58,6 @@ describe("Teste da contrler de detalhes do produto", () => {
 
         await productDetailsController(requestMock, responseMock)
         const productResponse = responseMock.json.mock.calls[0].arguments[0]
-        assert.equal(productFake.name,productResponse.name)
+        assert.equal(productFake,productResponse)
     })
 })
