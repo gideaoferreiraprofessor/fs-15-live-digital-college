@@ -28,8 +28,8 @@ describe("Teste da contrler de detalhes do produto", () => {
             json: t.mock.fn()
         }
 
-        const product = await productDetailsController(requestMock, resposeMock)
-        console.log(product)
+        await productDetailsController(requestMock, resposeMock)
+        console.log(resposeMock.json.mock.calls)
         console.log("Quantidade de vezes que a findByPk é chamada: ", findByPkMock.mock.callCount())
         assert.equal(findByPkMock.mock.callCount(), 1)
     })
