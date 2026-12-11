@@ -58,6 +58,6 @@ describe("Teste da controller, productDetailsController, de detalhes do produto"
 
         await productDetailsController(requestMock, responseMock)
         const productResponse = responseMock.json.mock.calls[0].arguments[0]
-        assert.equal(productFake.name,productResponse)
+        assert.equal(productFake,productResponse)
     })
 })
