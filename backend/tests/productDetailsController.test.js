@@ -5,7 +5,7 @@ import Product from "../models/product.js"
 import productDetailsController from "../controllers/productDetailsController.js"
 
 describe("Teste da controller, productDetailsController, de detalhes do produto", () => {
-    it("A função findByPk deve ser chamada apenas uma vez", async (t) => {
+    it("Deve executar findByPk apenas uma vez", async (t) => {
         const productFake = {
             id: 1,
             name: "Tênis Nike",
@@ -33,14 +33,14 @@ describe("Teste da controller, productDetailsController, de detalhes do produto"
         assert.equal(findByPkMock.mock.callCount(), 1)
     })
 
-    it("O produto retornado deve ser o mesmo mock", async (t) => {
+    it("Deve retornar o mesmo produto mock", async (t) => {
         const productFake = {
             id: 129,
             name: "Calça comprida Jeans",
             price: 340
         }
 
-        const findByPkMock = t.mock.method(
+        t.mock.method(
             Product,
             'findByPk',
             async () => productFake
